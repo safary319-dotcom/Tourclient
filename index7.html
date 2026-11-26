@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>База клиентов турагента</title>
+<style>
+:root{--acc:#0f766e;--deep:#115e59;--bg:#f2f6f5;--card:#fff;--ink:#17323a;--mut:#5b7280;--red:#c0392b;--amber:#b45309;--green:#166534;--line:#d8e4e1}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:16px;background:var(--bg);color:var(--ink)}
+header{background:var(--deep);color:#fff;padding:12px 16px}
+header .htop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hbtn{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;min-height:40px;min-width:44px;padding:0 12px;font-size:17px;cursor:pointer}
+.hbtn:active{background:rgba(255,255,255,.3)}
+header h1{margin:0;font-size:20px;line-height:1.25}
+header small{color:#a7dcd2;font-weight:400;font-size:13px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;z-index:5;flex-wrap:wrap}
+nav button{flex:1;min-height:48px;border:0;background:#fff;font-size:13.5px;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;padding:6px 2px}
+nav button.on{color:var(--deep);border-bottom-color:var(--acc);font-weight:600}
+main{max-width:680px;margin:0 auto;padding:12px 12px 90px}
+section{display:none}
+section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.card.click{cursor:pointer}
+.card.click:active{background:#eef5f3}
+.ttl{font-weight:600;font-size:16px}
+.sub{color:var(--mut);font-size:14px;margin-top:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+h2.sec{font-size:12.5px;color:var(--mut);margin:16px 2px 8px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.btn{display:inline-block;border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
+.btn.ghost{background:#fff;color:var(--deep);border:1px solid var(--line)}
+.btn.red{background:#fff;color:var(--red);border:1px solid #f3c4bd}
+.btn.wide{width:100%}
+input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+label{font-size:12.5px;color:var(--mut);display:block;margin:9px 2px 4px;font-weight:600}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#e6f2f0;color:var(--deep);margin:1px 4px 1px 0;white-space:nowrap}
+.badge.red{background:#fdecea;color:var(--red)}
+.badge.amber{background:#fef3e2;color:var(--amber)}
+.badge.green{background:#e8f5ee;color:var(--green)}
+.badge.grey{background:#eef1f2;color:var(--mut)}
+.alert{display:flex;gap:10px;padding:10px 12px;border-radius:12px;margin-bottom:8px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid var(--acc)}
+.alert .ic{font-size:22px;line-height:1.2}
+.alert .t{font-weight:600;font-size:14.5px}
+.alert .w{color:var(--mut);font-size:13.5px;margin-top:1px}
+.alert.red{border-left-color:var(--red)}
+.alert.amber{border-left-color:var(--amber)}
+.empty{color:var(--mut);text-align:center;padding:26px 12px;font-size:15px;background:#fff;border:1px dashed var(--line);border-radius:12px}
+.money{background:var(--deep);color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.money b{font-size:22px}
+.modal-bg{position:fixed;inset:0;background:rgba(15,45,50,.5);display:none;z-index:20;padding:14px;overflow:auto}
+.modal-bg.on{display:block}
+.modal{max-width:560px;margin:6px auto 20px;background:#fff;border-radius:14px;padding:14px}
+.mh{font-weight:700;font-size:17px;margin-bottom:2px}
+.famrow,.triprow{border:1px solid var(--line);border-radius:10px;padding:8px 8px 2px;margin-bottom:8px;position:relative}
+.delx{position:absolute;top:6px;right:6px;border:0;background:none;color:var(--red);font-size:16px;cursor:pointer;padding:6px}
+.miclive{color:var(--mut);font-size:13.5px;min-height:18px;margin-top:4px;font-style:italic}
+.help p{font-size:14.5px;color:#334b53;line-height:1.5}
+.kbd{background:#eef1f2;border-radius:6px;padding:1px 6px;font-size:13px}
+@media(max-width:420px){nav button{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="htop"><h1>🧭 База клиентов турагента <small id="hdsum"></small></h1><button class="hbtn" onclick="openHelp()" title="Инструкция">ℹ️</button></div></header>
+<nav id="nav">
+  <button data-tab="today" class="on">🔥 Сегодня</button>
+  <button data-tab="clients">👥 Клиенты</button>
+  <button data-tab="deals">🧾 Сделки</button>
+  <button data-tab="copy">💾 Данные</button>
+</nav>
+<main>
+  <section id="tab-today" class="on"></section>
+  <section id="tab-clients"></section>
+  <section id="tab-deals"></section>
+  <section id="tab-copy"></section>
+</main>
+<div id="modal-bg" class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div>
+
+<script>
+/* ===== tc_*: База клиентов турагента — данные, даты, логика ===== */
+var TC='tc_';
+function tcLoad(k,d){try{var v=localStorage.getItem(TC+k);if(v===null)return d;return JSON.parse(v)}catch(e){return d}}
+function tcSave(k,v){try{localStorage.setItem(TC+k,JSON.stringify(v))}catch(e){}}
+
+var clients=tcLoad('clients',[]);
+var deals=tcLoad('deals',[]);
+var settings=tcLoad('settings',{agency:''});
+
+/* каждый человек (турист или член семьи): имя, латиница, д.р., загранпаспорт {num,issued,by,till}, российский паспорт {num,issued,by,code} */
+function normPerson(p){
+  if(!p)return p;
+  var z=p.zpass||{};
+  if(p.pass&&!z.till)z.till=p.pass; /* перенос из старых копий */
+  p.zpass={num:String(z.num||'').trim(),issued:z.issued||'',by:String(z.by||'').trim(),till:z.till||''};
+  var r=p.rpass||{};
+  p.rpass={num:String(r.num||'').trim(),issued:r.issued||'',by:String(r.by||'').trim(),code:String(r.code||'').trim()};
+  return p;
+}
+function normClient(c){if(!c)return;c.latin=String(c.latin||'').trim();if(!c.bday)c.bday='';normPerson(c);(c.family||[]).forEach(normPerson)}
+clients.forEach(normClient);
+
+var __NOW__=null; /* переопределяется в тестах */
+function today(){if(__NOW__)return new Date(__NOW__+'T00:00:00');var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function parseYmd(s){if(!s)return null;var p=String(s).split('-');if(p.length!==3)return null;var y=+p[0],m=+p[1],dd=+p[2];if(!y||!m||!dd)return null;var d=new Date(y,m-1,dd);return (d.getFullYear()===y&&d.getMonth()===m-1&&d.getDate()===dd)?d:null}
+function daysTo(s){var d=parseYmd(s);if(!d)return null;return Math.round((d.getTime()-today().getTime())/864e5)}
+function uid(p){return (p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function nextBirthday(s){var d=parseYmd(s);if(!d)return null;var t=today();for(var y=t.getFullYear();y<=t.getFullYear()+2;y++){var nb=new Date(y,d.getMonth(),d.getDate());if(nb.getMonth()===d.getMonth()&&nb.getDate()===d.getDate()&&nb.getTime()>=t.getTime())return nb}return null}
+function fmtDate(s){var d=parseYmd(s);if(!d)return '—';var M=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];return d.getDate()+' '+M[d.getMonth()]+(d.getFullYear()!==today().getFullYear()?' '+d.getFullYear():'')}
+function fmtMoney(n){return (Math.round(+n||0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽'}
+
+var DEAL_STAGES=['запрос','подбор','бронь','оплата','вылет','возврат','отменена'];
+var STAGE_CLS={'запрос':'grey','подбор':'','бронь':'green','оплата':'amber','вылет':'green','возврат':'grey','отменена':'red'};
+
+function addClient(o){
+  var c={id:uid('c'),name:String(o.name||'').trim(),latin:String(o.latin||'').trim(),bday:o.bday||'',phone:String(o.phone||'').trim(),prefs:o.prefs||'',zpass:o.zpass||{},rpass:o.rpass||{},family:[],trips:[]};
+  if(!c.name)return null;
+  (o.family||[]).forEach(function(p){if(p&&String(p.name||'').trim())c.family.push(normPerson({name:String(p.name).trim(),latin:String(p.latin||'').trim(),bday:p.bday||'',zpass:p.zpass||{till:p.pass||''},rpass:p.rpass||{}}))});
+  (o.trips||[]).forEach(function(t){if(t&&String(t.dest||'').trim())c.trips.push({dest:String(t.dest).trim(),start:t.start||'',end:t.end||''})});
+  normPerson(c);clients.push(c);tcSave('clients',clients);return c;
+}
+function addDeal(o){
+  var ok=false;clients.forEach(function(c){if(c.id===o.clientId)ok=true});
+  if(!ok||!String(o.dest||'').trim()||!parseYmd(o.start))return null;
+  var d={id:uid('d'),clientId:o.clientId,dest:String(o.dest).trim(),start:o.start,end:o.end||'',payDue:o.payDue||'',commission:Math.round(+o.commission||0),stage:o.stage||'запрос'};
+  deals.push(d);tcSave('deals',deals);return d;
+}
+function changeStage(id,s){
+  if(DEAL_STAGES.indexOf(s)<0)return null;
+  var d=null;deals.forEach(function(x){if(x.id===id){x.stage=s;d=x}});
+  if(d)tcSave('deals',deals);
+  return d;
+}
+function clientName(id){for(var i=0;i<clients.length;i++)if(clients[i].id===id)return clients[i].name;return '—'}
+function filterClients(q){
+  q=String(q||'').trim().toLowerCase();
+  var res=clients.filter(function(c){
+    if(!q)return true;
+    var hay=(c.name+' '+(c.latin||'')+' '+(c.phone||'')+' '+(c.prefs||'')+' '+((c.zpass&&c.zpass.num)||'')+' '+((c.rpass&&c.rpass.num)||'')).toLowerCase();
+    var fam=(c.family||[]).map(function(p){return (p.name||'')+' '+(p.latin||'')+' '+((p.zpass&&p.zpass.num)||'')+' '+((p.rpass&&p.rpass.num)||'')}).join(' ');
+    return (hay+' '+fam).indexOf(q)>=0;
+  });
+  return res.sort(function(a,b){return a.name.localeCompare(b.name,'ru')});
+}
+function monthCommission(){
+  var t=today(),s=0;
+  deals.forEach(function(d){
+    if(d.stage==='отменена')return;
+    var ds=parseYmd(d.start);
+    if(ds&&ds.getFullYear()===t.getFullYear()&&ds.getMonth()===t.getMonth())s+=Math.round(+d.commission||0);
+  });
+  return s;
+}
+function buildAlerts(){
+  var out=[];
+  clients.forEach(function(c){
+    (c.family||[]).forEach(function(p){
+      var nb=nextBirthday(p.bday);
+      if(nb){
+        var dd=Math.round((nb.getTime()-today().getTime())/864e5);
+        if(dd<=14)out.push({sev:dd===0?1:2,icon:'🎂',title:dd===0?'День рождения сегодня!':'День рождения через '+dd+' дн.',who:(p.name||'')+' · '+c.name,clientId:c.id});
+      }
+      var pe=daysTo(p.zpass&&p.zpass.till);
+      if(pe!==null&&pe<=90)out.push({sev:pe<0?1:2,icon:'🛂',title:pe<0?'Загранпаспорт просрочен':'Загранпаспорт истекает через '+Math.max(1,Math.round(pe/30.4))+' мес.',who:(p.name||'')+' · '+c.name,clientId:c.id});
+    });
+    (c.trips||[]).forEach(function(tr){
+      var dep=daysTo(tr.start),ret=daysTo(tr.end);
+      if(dep!==null&&dep>=0&&dep<=2)out.push({sev:2,icon:'✈️',title:dep===0?'Вылет сегодня!':'Вылет через '+dep+' дн.',who:(tr.dest||'')+' · '+c.name,clientId:c.id});
+      if(ret!==null&&ret<=0&&ret>=-14)out.push({sev:2,icon:'🏝️',title:'Вернулся из тура',who:(tr.dest||'')+' · '+c.name+' — предложите следующий',clientId:c.id});
+    });
+  });
+  deals.forEach(function(d){
+    if(d.stage==='отменена'||d.stage==='возврат'||d.stage==='вылет')return;
+    var due=daysTo(d.payDue);
+    if(due===null)return;
+    if(due<0)out.push({sev:1,icon:'💰',title:'Просрочена оплата на '+(-due)+' дн.',who:(d.dest||'')+' · '+clientName(d.clientId),dealId:d.id});
+    else if(due<=7)out.push({sev:2,icon:'💰',title:due===0?'Оплата сегодня!':'Оплата через '+due+' дн.',who:(d.dest||'')+' · '+clientName(d.clientId),dealId:d.id});
+  });
+  out.sort(function(a,b){return a.sev-b.sev});
+  return out;
+}
+function exportData(){return JSON.stringify({app:'tour-agent-crm',v:2,exported:ymd(today()),clients:clients,deals:deals,settings:settings})}
+function importData(json){
+  var o=JSON.parse(json);
+  if(!o||!o.clients||!o.deals)throw new Error('bad file');
+  clients=o.clients;deals=o.deals;settings=o.settings||{agency:''};
+  clients.forEach(normClient);
+  tcSave('clients',clients);tcSave('deals',deals);tcSave('settings',settings);
+}
+function wipeAll(){clients=[];deals=[];settings={agency:''};tcSave('clients',clients);tcSave('deals',deals);tcSave('settings',settings)}
+function seedDemo(){
+  addClient({name:'Морозова Анна',latin:'MOROZOVA ANNA',bday:'1988-12-05',phone:'+7 900 111-22-33',prefs:'любит отели с аквапарком, 2 взрослых + ребёнок 8 лет',
+    zpass:{num:'75 1894563',issued:'2017-06-12',by:'ОВМ УМВД России по г. Тольятти',till:'2027-01-20'},
+    rpass:{num:'3616 123456',issued:'2010-07-02',by:'ОВМ УМВД России по г. Тольятти',code:'3616-001'},
+    family:[{name:'Анна',latin:'MOROZOVA ANNA',bday:'1988-12-05',zpass:{num:'75 1894563',issued:'2017-06-12',by:'ОВМ УМВД России по г. Тольятти',till:'2027-01-20'},rpass:{num:'3616 123456',issued:'2010-07-02',by:'ОВМ УМВД России по г. Тольятти',code:'3616-001'}},
+      {name:'Марк',latin:'MOROZOV MARK',bday:'1986-03-14',zpass:{num:'75 2044117',issued:'2021-09-03',by:'ОВМ УМВД России по г. Тольятти',till:'2031-09-02'},rpass:{num:'3616 224118',issued:'2006-03-20',by:'ОВМ УМВД России по г. Тольятти',code:'3616-003'}},
+      {name:'Соня',latin:'MOROZOVA SOFIA',bday:'2018-05-02',zpass:{num:'75 3319002',issued:'2021-01-15',by:'ОВМ УМВД России по г. Тольятти',till:'2026-12-30'}}],
+    trips:[{dest:'Турция, Сиде',start:'2026-08-10',end:'2026-11-18'}]});
+  addClient({name:'Гринёв Павел',latin:'GRINEV PAVEL',bday:'1991-01-09',phone:'+7 901 222-33-44',prefs:'горные лыжи, без детей',
+    zpass:{num:'75 1555801',issued:'2019-04-22',by:'ОВМ УМВД России по г. Тольятти',till:'2029-06-15'},
+    rpass:{num:'3616 908771',issued:'2011-02-14',by:'ОВМ УМВД России по г. Тольятти',code:'3616-002'},
+    family:[{name:'Павел',latin:'GRINEV PAVEL',bday:'1991-01-09',zpass:{num:'75 1555801',issued:'2019-04-22',by:'ОВМ УМВД России по г. Тольятти',till:'2029-06-15'},rpass:{num:'3616 908771',issued:'2011-02-14',by:'ОВМ УМВД России по г. Тольятти',code:'3616-002'}}],
+    trips:[{dest:'Египет, Хургада',start:'2026-10-05',end:'2026-10-15'}]});
+  var a=clients[clients.length-2];
+  addDeal({clientId:a.id,dest:'Таиланд, Пхукет',start:'2026-11-28',end:'2026-12-09',payDue:'2026-11-20',commission:18000,stage:'бронь'});
+  addDeal({clientId:clients[clients.length-1].id,dest:'ОАЭ, Дубай',start:'2027-01-10',end:'2027-01-17',payDue:'2026-11-29',commission:12000,stage:'подбор'});
+}
+
+/* ===== tc_*: интерфейс ===== */
+var cur='today', editClientId=null, editDealId=null, clientQ='';
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function setTab(t){
+  cur=t;
+  document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t)});
+  ['today','clients','deals','copy'].forEach(function(x){document.getElementById('tab-'+x).classList.toggle('on',x===t)});
+  renderAll();
+}
+function closeModal(){document.getElementById('modal-bg').classList.remove('on');renderAll()}
+
+/* ---------- Сегодня ---------- */
+function renderToday(){
+  var el=document.getElementById('tab-today');
+  var al=buildAlerts();
+  var intro='';
+  if(!clients.length&&!tcLoad('intro_seen',false)){
+    intro='<div class="card"><div class="ttl">👋 Привет!</div><div class="sub">Это база клиентов: напоминания об оплатах, паспортах, днях рождения и возвратах из туров — чтобы повторные продажи не терялись. Начните отсюда:</div>'
+      +'<div class="row" style="margin-top:10px"><button class="btn" onclick="doSeed()">🧪 Демо-клиенты</button><button class="btn ghost" onclick="openHelp()">📖 Инструкция</button><button class="btn red" onclick="hideIntro()">Скрыть</button></div></div>';
+  }
+  var html=intro+'<div class="money">Комиссия в этом месяце: <b>'+fmtMoney(monthCommission())+'</b><div class="sub" style="color:#a7dcd2">по турам с вылетом в текущем месяце</div></div>';
+  if(!al.length){
+    html+='<div class="empty">✨ Пока спокойно — ничего не горит.<br>Добавьте клиентов с датами — и здесь появятся напоминания: оплаты, паспорта, дни рождения, возвраты из туров.</div>';
+  }else{
+    html+='<h2 class="sec">Горит сегодня ('+al.length+')</h2>';
+    al.forEach(function(a){
+      html+='<div class="alert '+(a.sev===1?'red':'amber')+'" '+(a.clientId?'onclick="openClient(\''+a.clientId+'\')"':'onclick="openDeal(\''+a.dealId+'\')"')+' style="cursor:pointer">'
+        +'<div class="ic">'+a.icon+'</div><div><div class="t">'+esc(a.title)+'</div><div class="w">'+esc(a.who)+'</div></div></div>';
+    });
+  }
+  html+='<h2 class="sec">Быстрое действие</h2><div class="row"><button class="btn" onclick="openClientModal(null)">＋ Клиент</button><button class="btn ghost" onclick="openDealModal(null)">＋ Сделка</button></div>';
+  el.innerHTML=html;
+  document.getElementById('hdsum').innerHTML='· '+(al.length?'🔥 '+al.length:'✨ спокойно');
+}
+
+/* ---------- Клиенты ---------- */
+function renderClients(){
+  var el=document.getElementById('tab-clients');
+  var list=filterClients(clientQ);
+  var html='<div class="row"><input id="cq" placeholder="Поиск: имя, телефон, паспорт, латиница…" value="'+esc(clientQ)+'" oninput="clientQ=this.value;renderClients()"><button class="btn" style="white-space:nowrap" onclick="openClientModal(null)">＋</button></div>';
+  if(!list.length){
+    html+='<div class="empty" style="margin-top:10px">'+(clients.length?'Ничего не найдено':'Пока нет клиентов.<br>Нажмите «＋» и добавьте первого — с семьёй, паспортами и поездками.')+'</div>';
+  }else{
+    list.forEach(function(c){
+      var nTrips=(c.trips||[]).length, badges='';
+      if(nTrips)badges+='<span class="badge grey">🧳 '+nTrips+'</span>';
+      (c.family||[]).forEach(function(p){
+        if(p.zpass&&p.zpass.till&&daysTo(p.zpass.till)!==null&&daysTo(p.zpass.till)<=90)badges+='<span class="badge '+(daysTo(p.zpass.till)<0?'red':'amber')+'">🛂 '+esc(p.name)+'</span>';
+        if(nextBirthday(p.bday)){var dd=Math.round((nextBirthday(p.bday).getTime()-today().getTime())/864e5);if(dd<=14)badges+='<span class="badge amber">🎂 '+esc(p.name)+'</span>'}
+      });
+      html+='<div class="card click" onclick="openClient(\''+c.id+'\')"><div class="row sp"><div class="ttl">'+esc(c.name)+'</div><div>'+badges+'</div></div>'
+        +(c.phone?'<div class="sub">📞 '+esc(c.phone)+'</div>':'')
+        +(c.prefs?'<div class="sub">'+esc(c.prefs.length>80?c.prefs.slice(0,80)+'…':c.prefs)+'</div>':'')+'</div>';
+    });
+  }
+  el.innerHTML=html;
+}
+function openClient(id){openClientModal(id)}
+
+/* ---------- Сделки ---------- */
+function renderDeals(){
+  var el=document.getElementById('tab-deals');
+  var act=[],done=[];
+  deals.forEach(function(d){
+    (d.stage==='вылет'||d.stage==='возврат'||d.stage==='отменена'?done:act).push(d);
+  });
+  var cmp=function(a,b){var da=daysTo(a.payDue),db=daysTo(b.payDue);if(da===null&&db===null)return 0;if(da===null)return 1;if(db===null)return -1;return da-db};
+  act.sort(cmp);done.sort(cmp);
+  var html='<div class="row sp"><h2 class="sec" style="margin:2px">Активные ('+act.length+')</h2><button class="btn" onclick="openDealModal(null)">＋ Сделка</button></div>';
+  if(!act.length)html+='<div class="empty">Нет активных сделок.<br>Добавьте первую: запрос клиента, оплата, вылет.</div>';
+  act.forEach(function(d){html+=dealCard(d)});
+  if(done.length){
+    html+='<h2 class="sec">Завершённые ('+done.length+')</h2>';
+    done.forEach(function(d){html+=dealCard(d)});
+  }
+  el.innerHTML=html;
+}
+function dealCard(d){
+  var due=daysTo(d.payDue), dueB='';
+  if(due!==null&&d.stage!=='вылет'&&d.stage!=='возврат'&&d.stage!=='отменена'){
+    if(due<0)dueB='<span class="badge red">💰 просрочена на '+(-due)+' дн.</span>';
+    else if(due<=7)dueB='<span class="badge amber">💰 до оплаты '+(due===0?'сегодня':due+' дн.')+'</span>';
+  }
+  var opts='';DEAL_STAGES.forEach(function(s){opts+='<option'+(d.stage===s?' selected':'')+'>'+s+'</option>'});
+  return '<div class="card" id="deal_'+d.id+'"><div class="row sp"><div class="ttl">'+esc(d.dest)+'</div><span class="badge '+STAGE_CLS[d.stage]+'">'+d.stage+'</span></div>'
+    +'<div class="sub">👤 '+esc(clientName(d.clientId))+' · ✈️ вылет '+fmtDate(d.start)+(d.end?' → '+fmtDate(d.end):'')
+    +(d.commission?' · комиссия '+fmtMoney(d.commission):'')+'</div>'
+    +(dueB?'<div style="margin-top:6px">'+dueB+'</div>':'')
+    +'<div class="row" style="margin-top:8px"><select onchange="changeStage(\''+d.id+'\',this.value);renderAll()">'+opts+'</select><button class="btn ghost" onclick="openDeal(\''+d.id+'\')">✏️</button><button class="btn red" onclick="delDeal(\''+d.id+'\')">🗑</button></div></div>';
+}
+function delDeal(id){
+  if(!confirm('Удалить сделку?'))return;
+  deals=deals.filter(function(d){return d.id!==id});
+  tcSave('deals',deals);renderAll();
+}
+
+/* ---------- Модалки ---------- */
+function modal(html){stopDict();document.getElementById('modal').innerHTML=html;document.getElementById('modal-bg').classList.add('on');renderMicBtn()}
+
+function openClientModal(id){
+  editClientId=id;
+  var c=id?clients.filter(function(x){return x.id===id})[0]:null;
+  var fam='';
+  ((c&&c.family)||[]).forEach(function(p,i){
+    fam+='<div class="famrow" data-i="'+i+'"><button class="delx" onclick="delFam('+i+')">✕</button>'
+      +'<label>Имя</label><input id="fn_'+i+'" value="'+esc(p.name)+'">'
+      +'<label>Имя латиницей (как в загранпаспорте)</label><input id="fl_'+i+'" value="'+esc(p.latin||'')+'" placeholder="IVANOV IVAN">'
+      +'<label>День рождения</label><input type="date" id="fb_'+i+'" value="'+esc(p.bday||'')+'">'
+      +'<label>Загранпаспорт: серия и номер</label><input id="fzn_'+i+'" value="'+esc((p.zpass&&p.zpass.num)||'')+'" placeholder="75 1234567">'
+      +'<div class="row"><div style="flex:1;min-width:120px"><label>Дата выдачи</label><input type="date" id="fzd_'+i+'" value="'+esc((p.zpass&&p.zpass.issued)||'')+'"></div>'
+      +'<div style="flex:1;min-width:120px"><label>Действителен до</label><input type="date" id="fp_'+i+'" value="'+esc((p.zpass&&p.zpass.till)||'')+'"></div></div>'
+      +'<label>Загранпаспорт: кем выдан</label><input id="fzb_'+i+'" value="'+esc((p.zpass&&p.zpass.by)||'')+'">'
+      +'<label>Российский паспорт: серия и номер</label><input id="frn_'+i+'" value="'+esc((p.rpass&&p.rpass.num)||'')+'" placeholder="3616 123456">'
+      +'<div class="row"><div style="flex:1;min-width:120px"><label>Дата выдачи</label><input type="date" id="frd_'+i+'" value="'+esc((p.rpass&&p.rpass.issued)||'')+'"></div>'
+      +'<div style="flex:1;min-width:120px"><label>Код подразделения</label><input id="frc_'+i+'" value="'+esc((p.rpass&&p.rpass.code)||'')+'" placeholder="3616-001"></div></div>'
+      +'<label>Российский паспорт: кем выдан</label><input id="frb_'+i+'" value="'+esc((p.rpass&&p.rpass.by)||'')+'"></div>';
+  });
+  var trips='';
+  ((c&&c.trips)||[]).forEach(function(t,i){
+    trips+='<div class="triprow" data-i="'+i+'"><button class="delx" onclick="delTrip('+i+')">✕</button>'
+      +'<label>Куда</label><input id="td_'+i+'" value="'+esc(t.dest)+'">'
+      +'<div class="row"><div style="flex:1;min-width:120px"><label>Вылет</label><input type="date" id="ts_'+i+'" value="'+esc(t.start||'')+'"></div>'
+      +'<div style="flex:1;min-width:120px"><label>Возврат</label><input type="date" id="te_'+i+'" value="'+esc(t.end||'')+'"></div></div></div>';
+  });
+  modal('<div class="mh">'+(c?'Клиент':'Новый клиент')+'</div>'
+    +'<label>Имя / фамилия</label><input id="c_name" value="'+esc(c?c.name:'')+'" placeholder="Иванова Мария">'
+    +'<label>Имя латиницей (как в загранпаспорте)</label><input id="c_latin" value="'+esc(c?(c.latin||''):'')+'" placeholder="IVANOVA MARIA">'
+    +'<label>Телефон</label><input id="c_phone" value="'+esc(c?c.phone:'')+'" placeholder="+7 …">'
+    +'<label>Дата рождения</label><input type="date" id="c_bday" value="'+esc(c?(c.bday||''):'')+'">'
+    +'<h2 class="sec">Загранпаспорт</h2>'
+    +'<label>Серия и номер</label><input id="c_zpnum" value="'+esc(c?((c.zpass&&c.zpass.num)||''):'')+'" placeholder="75 1234567">'
+    +'<div class="row"><div style="flex:1;min-width:120px"><label>Дата выдачи</label><input type="date" id="c_zpissued" value="'+esc(c?((c.zpass&&c.zpass.issued)||''):'')+'"></div>'
+    +'<div style="flex:1;min-width:120px"><label>Действителен до</label><input type="date" id="c_zptill" value="'+esc(c?((c.zpass&&c.zpass.till)||''):'')+'"></div></div>'
+    +'<label>Кем выдан</label><input id="c_zpby" value="'+esc(c?((c.zpass&&c.zpass.by)||''):'')+'">'
+    +'<h2 class="sec">Российский паспорт</h2>'
+    +'<label>Серия и номер</label><input id="c_rpnum" value="'+esc(c?((c.rpass&&c.rpass.num)||''):'')+'" placeholder="3616 123456">'
+    +'<div class="row"><div style="flex:1;min-width:120px"><label>Дата выдачи</label><input type="date" id="c_rpissued" value="'+esc(c?((c.rpass&&c.rpass.issued)||''):'')+'"></div>'
+    +'<div style="flex:1;min-width:120px"><label>Код подразделения</label><input id="c_rpcode" value="'+esc(c?((c.rpass&&c.rpass.code)||''):'')+'" placeholder="3616-001"></div></div>'
+    +'<label>Кем выдан</label><input id="c_rpby" value="'+esc(c?((c.rpass&&c.rpass.by)||''):'')+'">'
+    +'<label>Заметки, предпочтения</label><textarea id="c_prefs" placeholder="что любит, когда планирует отдых…">'+esc(c?c.prefs:'')+'</textarea>'
+    +'<div class="row" style="margin-top:6px"><button id="micbtn" class="btn ghost" onclick="toggleDict()">🎤 Продиктовать</button></div><div id="miclive" class="miclive"></div>'
+    +'<h2 class="sec">Семья и документы</h2>'+(fam||'<div class="sub" style="margin-bottom:6px">Пока никого. Дни рождения и сроки паспортов — источник напоминаний.</div>')
+    +'<button class="btn ghost" onclick="addFamRow()">＋ Член семьи</button>'
+    +'<h2 class="sec">Поездки</h2>'+(trips||'<div class="sub" style="margin-bottom:6px">История поездок — основа повторных продаж.</div>')
+    +'<button class="btn ghost" onclick="addTripRow()">＋ Поездка</button>'
+    +'<div class="row" style="margin-top:14px"><button class="btn" style="flex:1" onclick="saveClient()">💾 Сохранить</button>'
+    +(c?'<button class="btn red" onclick="delClient(\''+c.id+'\')">🗑</button>':'')
+    +'<button class="btn ghost" onclick="closeModal()">Отмена</button></div>');
+}
+function addFamRow(){var c=editClientId?clients.filter(function(x){return x.id===editClientId})[0]:null;if(c)collectOpenForms();stopDict();var arr=(c&&c.family)||[];arr.push(normPerson({name:'',latin:'',bday:''}));if(c){c.family=arr;tcSave('clients',clients)}openClientModal(editClientId)}
+function delFam(i){var c=editClientId?clients.filter(function(x){return x.id===editClientId})[0]:null;if(!c)return;collectOpenForms();stopDict();c.family.splice(i,1);tcSave('clients',clients);openClientModal(editClientId)}
+function addTripRow(){var c=editClientId?clients.filter(function(x){return x.id===editClientId})[0]:null;if(c)collectOpenForms();stopDict();var arr=(c&&c.trips)||[];arr.push({dest:'',start:'',end:''});if(c){c.trips=arr;tcSave('clients',clients)}openClientModal(editClientId)}
+function delTrip(i){var c=editClientId?clients.filter(function(x){return x.id===editClientId})[0]:null;if(!c)return;collectOpenForms();stopDict();c.trips.splice(i,1);tcSave('clients',clients);openClientModal(editClientId)}
+function collectOpenForms(){
+  var c=editClientId?clients.filter(function(x){return x.id===editClientId})[0]:null;if(!c)return;
+  var v=function(id){var e=document.getElementById(id);return e?e.value:''};
+  c.name=v('c_name').trim();c.latin=v('c_latin').trim();c.phone=v('c_phone').trim();c.bday=v('c_bday');c.prefs=v('c_prefs');
+  c.zpass={num:v('c_zpnum').trim(),issued:v('c_zpissued'),by:v('c_zpby').trim(),till:v('c_zptill')};
+  c.rpass={num:v('c_rpnum').trim(),issued:v('c_rpissued'),by:v('c_rpby').trim(),code:v('c_rpcode').trim()};
+  (c.family||[]).forEach(function(p,i){p.name=v('fn_'+i).trim();p.latin=v('fl_'+i).trim();p.bday=v('fb_'+i);p.zpass={num:v('fzn_'+i).trim(),issued:v('fzd_'+i),by:v('fzb_'+i).trim(),till:v('fp_'+i)};p.rpass={num:v('frn_'+i).trim(),issued:v('frd_'+i),by:v('frb_'+i).trim(),code:v('frc_'+i).trim()}});
+  (c.trips||[]).forEach(function(t,i){t.dest=v('td_'+i).trim();t.start=v('ts_'+i);t.end=v('te_'+i)});
+  tcSave('clients',clients);
+}
+function saveClient(){
+  if(editClientId){collectOpenForms()}
+  else{
+    var c=addClient({name:document.getElementById('c_name').value,phone:document.getElementById('c_phone').value,prefs:document.getElementById('c_prefs').value});
+    if(!c)return;
+    editClientId=c.id;collectOpenForms();
+  }
+  closeModal();
+}
+function delClient(id){
+  if(!confirm('Удалить клиента и все его сделки?'))return;
+  clients=clients.filter(function(c){return c.id!==id});
+  deals=deals.filter(function(d){return d.clientId!==id});
+  tcSave('clients',clients);tcSave('deals',deals);closeModal();
+}
+
+function openDeal(id){openDealModal(id)}
+function openDealModal(id){
+  editDealId=id;
+  var d=id?deals.filter(function(x){return x.id===id})[0]:null;
+  if(!clients.length&&!d){modal('<div class="mh">Сначала клиент</div><p class="sub">Сделка привязывается к клиенту. Добавьте хотя бы одного.</p><button class="btn wide" onclick="closeModal()">Понятно</button>');return}
+  var opts='';clients.forEach(function(c){opts+='<option value="'+c.id+'"'+(d&&d.clientId===c.id?' selected':'')+'>'+esc(c.name)+'</option>'});
+  var sopts='';DEAL_STAGES.forEach(function(s){sopts+='<option'+(d&&d.stage===s?' selected':'')+'>'+s+'</option>'});
+  modal('<div class="mh">'+(d?'Сделка':'Новая сделка')+'</div>'
+    +'<label>Клиент</label><select id="d_client">'+opts+'</select>'
+    +'<label>Куда</label><input id="d_dest" value="'+esc(d?d.dest:'')+'" placeholder="Турция, Сиде">'
+    +'<div class="row"><div style="flex:1;min-width:130px"><label>Вылет</label><input type="date" id="d_start" value="'+esc(d?d.start:'')+'"></div>'
+    +'<div style="flex:1;min-width:130px"><label>Возврат</label><input type="date" id="d_end" value="'+esc(d?d.end:'')+'"></div></div>'
+    +'<div class="row"><div style="flex:1;min-width:130px"><label>Оплата до</label><input type="date" id="d_due" value="'+esc(d?d.payDue:'')+'"></div>'
+    +'<div style="flex:1;min-width:130px"><label>Комиссия, ₽</label><input type="number" id="d_comm" value="'+(d?d.commission:'')+'" placeholder="0"></div></div>'
+    +(d?'<label>Этап</label><select id="d_stage">'+sopts+'</select>':'')
+    +'<div class="row" style="margin-top:14px"><button class="btn" style="flex:1" onclick="saveDeal()">💾 Сохранить</button>'
+    +(d?'<button class="btn red" onclick="delDeal(\''+d.id+'\')">🗑</button>':'')
+    +'<button class="btn ghost" onclick="closeModal()">Отмена</button></div>');
+}
+function saveDeal(){
+  var v=function(id){var e=document.getElementById(id);return e?e.value:''};
+  if(editDealId){
+    var d=null;deals.forEach(function(x){if(x.id===editDealId)d=x});
+    if(d){d.clientId=v('d_client');d.dest=v('d_dest').trim()||d.dest;d.start=v('d_start')||d.start;d.end=v('d_end');d.payDue=v('d_due');d.commission=Math.round(+v('d_comm')||0);d.stage=v('d_stage')||d.stage;tcSave('deals',deals)}
+  }else{
+    addDeal({clientId:v('d_client'),dest:v('d_dest'),start:v('d_start'),end:v('d_end'),payDue:v('d_due'),commission:v('d_comm')});
+  }
+  closeModal();
+}
+
+/* ---------- Данные ---------- */
+function renderCopy(){
+  var el=document.getElementById('tab-copy');
+  var trips=0;clients.forEach(function(c){trips+=(c.trips||[]).length});
+  el.innerHTML='<div class="card"><div class="ttl">Сводка</div><div class="sub">Клиентов: '+clients.length+' · поездок: '+trips+' · сделок: '+deals.length+'</div>'
+    +'<div class="sub" style="margin-top:6px">Все данные хранятся только на этом устройстве (localStorage браузера). Ничего никуда не отправляется.</div></div>'
+    +'<div class="card"><div class="ttl">Резервная копия</div><div class="sub">Скачайте файл и сохраните его. Рекомендуется раз в 1–2 недели и перед обновлением браузера.</div>'
+    +'<div class="row" style="margin-top:10px"><button class="btn" onclick="doExport()">⬇️ Скачать копию</button>'
+    +'<label class="btn ghost" style="margin:0">⬆️ Загрузить<input type="file" id="impfile" accept=".json,application/json" style="display:none" onchange="doImport(this)"></label></div>'
+    +'<div class="sub" style="margin-top:8px">Загрузка копии заменит текущие данные.</div></div>'
+    +'<div class="card"><div class="ttl">Для знакомства</div><div class="sub">Добавьте 2 демо-клиента и 2 сделки, чтобы посмотреть, как работает экран «Сегодня».</div>'
+    +'<div class="row" style="margin-top:10px"><button class="btn ghost" onclick="doSeed()">🧪 Добавить демо-клиентов</button></div></div>'
+    +'<div class="card"><div class="ttl">Стереть всё</div><div class="row" style="margin-top:8px"><button class="btn red" onclick="doWipe()">🗑 Удалить все данные</button></div></div>';
+}
+function doExport(){
+  var blob=new Blob([exportData()],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='tc_backup_'+ymd(today())+'.json';
+  document.body.appendChild(a);a.click();
+}
+function doImport(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){try{importData(r.result);closeModal()}catch(e){alert('Не удалось прочитать файл копии')}};
+  r.readAsText(f);
+}
+function doSeed(){seedDemo();closeModal()}
+function doWipe(){if(!confirm('Удалить ВСЕ данные безвозвратно? Сначала скачайте копию.'))return;wipeAll();closeModal()}
+
+/* ---------- Голосовой ввод заметок ---------- */
+var SR=null;try{SR=window.SpeechRecognition||window.webkitSpeechRecognition}catch(e){}
+var recog=null, dictating=false;
+function micAvail(){return !!SR}
+function stampDate(){var d=today();return d.getDate()+'.'+(d.getMonth()+1)}
+function toggleDict(){
+  var ta=document.getElementById('c_prefs');if(!ta)return;
+  if(dictating){stopDict();return}
+  if(!SR){alert('Микрофон не подключился. Голосовой ввод работает в Chrome при открытии страницы по интернет-ссылке (https, например GitHub Pages) и с разрешением на микрофон. Сейчас наберите текст вручную — всё остальное работает.');return}
+  dictating=true;
+  recog=new SR();recog.lang='ru-RU';recog.continuous=true;recog.interimResults=true;
+  var stamp=(ta.value?'\n':'')+'— '+stampDate()+': ';
+  ta.value+=stamp;
+  recog.onresult=function(e){
+    var fin='',inter='';
+    for(var i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)fin+=e.results[i][0].transcript;else inter+=e.results[i][0].transcript;
+    }
+    if(fin){var cur=ta.value.replace(/\s+$/,'');ta.value=(cur?cur+' ':'')+fin.trim();ta.value=ta.value+' '}
+    var live=document.getElementById('miclive');if(live)live.textContent=inter;
+  };
+  recog.onend=function(){if(dictating&&recog){try{recog.start()}catch(e){}}};
+  recog.onerror=function(e){
+    var l=document.getElementById('miclive');
+    if(l)l.textContent=e.error==='not-allowed'?'Доступ к микрофону запрещён — разрешите его в настройках браузера.':'Микрофон не отвечает ('+e.error+')';
+    if(e.error==='not-allowed')stopDict();
+  };
+  renderMicBtn();
+  try{recog.start()}catch(e){stopDict()}
+}
+function stopDict(){
+  dictating=false;
+  if(recog){try{recog.stop()}catch(e){}recog=null}
+  var live=document.getElementById('miclive');if(live)live.textContent='';
+  renderMicBtn();
+}
+function renderMicBtn(){
+  var b=document.getElementById('micbtn');if(!b)return;
+  b.style.display='';
+  b.textContent=dictating?'⏹ Остановить':(micAvail()?'🎤 Продиктовать':'🎤 Продиктовать (нужен Chrome и интернет)');
+  b.classList.toggle('ghost',dictating);
+}
+
+/* ---------- Инструкция (вшита в приложение) ---------- */
+function openHelp(){
+  modal('<div class="mh">📖 Инструкция</div><div class="help" style="max-height:62vh;overflow:auto">'
+    +'<h2 class="sec">Быстрый старт — 3 шага</h2>'
+    +'<p>1. Посмотреть вживую: вкладка <b>💾 Данные</b> → «🧪 Добавить демо-клиентов» → откройте <b>🔥 Сегодня</b> — увидите, как выглядят напоминания.</p>'
+    +'<p>2. Свои данные: <b>👥 Клиенты</b> → «＋» → заполните имя, латиницу (как в загранпаспорте), телефон, дату рождения и оба паспорта — свои и каждого члена семьи (серия и номер, дата выдачи, кем выдан, срок действия).</p>'
+    +'<p>3. Привычка: раз в 1–2 недели — резервная копия на вкладке <b>💾 Данные</b>.</p>'
+    +'<h2 class="sec">Что горит — как читать цвета</h2>'
+    +'<p><span class="badge red">красное</span> — срочно: просрочена оплата или паспорт уже истёк.</p>'
+    +'<p><span class="badge amber">жёлтое</span> — скоро: оплата в ближайшие 7 дней, паспорт истекает в течение 3 месяцев, день рождения в ближайшие 14 дней, вылет через 1–2 дня, клиент вернулся из тура — предложите следующий.</p>'
+    +'<p>Клик по напоминанию открывает карточку клиента или сделки.</p>'
+    +'<h2 class="sec">Сделки — воронка</h2>'
+    +'<p>Запрос → подбор → бронь → оплата → вылет → возврат (или «отменена»). Дату «оплата до» ставьте сразу — напоминание появится за неделю. Когда сделка переходит в «вылет», «возврат» или «отменена», напоминание об оплате гаснет. Комиссия за месяц считается по турам с вылетом в этом месяце.</p>'
+    +'<h2 class="sec">Голосовые заметки</h2>'
+    +'<p>В карточке клиента под заметками — «🎤 Продиктовать». Нажмите и говорите: текст допишется в заметки с датой, как дневник. Работает в Chrome при открытии по интернет-ссылке с разрешением на микрофон; с диска — вводите вручную, всё остальное работает.</p>'
+    +'<h2 class="sec">Копии и переезд</h2>'
+    +'<p>Копия — это один файл: <b>💾 Данные</b> → «⬇️ Скачать копию». Сменили телефон или компьютер — откройте файл там же и нажмите «⬆️ Загрузить»: база целиком переедет.</p>'
+    +'<h2 class="sec">Приватность</h2>'
+    +'<p>Все данные хранятся только на вашем устройстве и никуда не отправляются: ни на сервер, ни в облако. Именно поэтому безопасно держать здесь телефоны и паспорта клиентов.</p>'
+    +'<h2 class="sec">Частые вопросы</h2>'
+    +'<p><b>Найти по паспорту?</b> Да: в поиске по клиентам работают и номер загранпаспорта, и номер российского, и имя латиницей.</p>'
+    +'<p><b>Случайно удалила клиента?</b> Восстановите последнюю копию: «⬆️ Загрузить» на вкладке Данные.</p>'
+    +'<p><b>Телефон и компьютер одновременно?</b> Да, но данные живут отдельно на каждом устройстве: чтобы перенести — скачайте копию на одном и загрузите на другом.</p>'
+    +'<p><b>Комиссия считает не всё?</b> Правильно: только туры с вылетом в текущем месяце.</p></div>'
+    +'<button class="btn wide" onclick="closeModal()">Закрыть</button>');
+}
+function hideIntro(){tcSave('intro_seen',true);renderAll()}
+
+/* ---------- Сборка ---------- */
+function renderAll(){renderToday();renderClients();renderDeals();renderCopy()}
+function initApp(){
+  var nb=document.getElementById('nav');
+  if(nb&&nb.querySelectorAll){nb.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){setTab(b.getAttribute('data-tab'))})})}
+  renderAll();
+}
+initApp();
+
+</script>
+</body>
+</html>
